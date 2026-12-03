@@ -34,16 +34,24 @@ function wallTime(ms, zone) {
   const parts = Object.fromEntries(formatters.get(zone).formatToParts(ms).map(p => [p.type,p.value]));
   return parts.year+'-'+parts.month+'-'+parts.day+'T'+parts.hour+':'+parts.minute;
 }
-function instant(local, zone) {
-  const target = Date.parse(local+'Z');
-  if (!Number.isFinite(target)) return NaN;
-  let guess = target;
-  for (let i=0;i<4;i++) {
-    const mapped = wallTime(guess, zone);
-    if (mapped === local) return guess;
-    guess += target - Date.parse(mapped+'Z');
+export function instant(local, zone) {
+  const wall = Date.parse(local + ':00Z');
+  if (!Number.isFinite(wall)) return NaN;
+  const candidates = [-86400000, 0, 86400000].map(delta => {
+    const sample = wall + delta;
+    const offset = Date.parse(wallTime(sample, zone) + ':00Z') - sample;
+    return wall - offset;
+  }).filter(candidate => wallTime(candidate, zone) === local);
+  return candidates.length ? Math.min(...candidates) : NaN;
+}
+export function groupDates(options) {
+  const groups = new Map();
+  for (const option of options) {
+    const key = option.date + (option.time ? '/timed' : '/whole');
+    if (!groups.has(key)) groups.set(key, {date: option.date, times: []});
+    if (option.time) groups.get(key).times.push(option.time);
   }
-  return NaN;
+  return [...groups.values()];
 }
 function nextDate(date) {
   if (!date) return '';
@@ -105,12 +113,7 @@ export function mountEditor(root, {poll = null, passcode = '', onSaved} = {}) {
   const prefs=e('div',undefined,'ed-pair');
   prefs.append(field('Event time zone',zone),field('Duration in minutes (optional)',duration));
   const days=e('div',undefined,'ed-days');
-  const groups=new Map();
-  for(const option of poll?.options||[]){
-    if(!groups.has(option.date))groups.set(option.date,{date:option.date,times:[]});
-    if(option.time)groups.get(option.date).times.push(option.time);
-  }
-  let rows=[...groups.values()];
+  let rows=groupDates(poll?.options||[]);
   if(!rows.length)rows=[{date:'',times:[]}];
   function renderDays(){
     days.replaceChildren();

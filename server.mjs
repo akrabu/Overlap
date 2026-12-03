@@ -179,9 +179,9 @@ async function organize(db,row,action,body) {
   }
   if (action === 'confirm') {
     requireValue(JSON.parse(row.config).options.some(o=>o.id === body.optionId),'Choose an existing option.');
-    const write = await db.prepare(`UPDATE polls SET winner=?,closed=1 WHERE id=? AND revision=? AND (closed=1 OR cutoff<=${clock})`)
-      .bind(body.optionId,row.id,row.revision).run();
-    requireValue(write.meta.changes,'Close voting before confirming an option.',409);
+    const write = await db.prepare(`UPDATE polls SET winner=?,closed=1 WHERE id=? AND revision=? AND (winner IS NULL OR winner=?) AND (closed=1 OR cutoff<=${clock})`)
+      .bind(body.optionId,row.id,row.revision,body.optionId).run();
+    requireValue(write.meta.changes,'Close voting first, or refresh to see the already confirmed date.',409);
     return;
   }
   const {config,cutoff,expires,target} = await settings(body,JSON.parse(row.config));

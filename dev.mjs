@@ -9,7 +9,7 @@ const setting=(flag,fallback)=>process.argv.includes(flag)?process.argv[process.
 setInterval(()=>worker.scheduled(null,env,{waitUntil:p=>p.catch(console.error)}),60000).unref();
 createServer(async(req,res)=>{
   try {
-    const url=new URL(req.url,'http://localhost');
+    const url=new URL(req.url, 'http://' + req.headers.host);
     const opts={method:req.method,headers:req.headers};
     if(!['GET','HEAD'].includes(req.method)){opts.body=req;opts.duplex='half'}
     const response=await worker.fetch(new Request(url,opts),env);

@@ -44,6 +44,8 @@ test('consistent time zone, review status, manual close and winner',async t=>{
   assert.equal((await api(route+'/confirm',{optionId:other},passcode)).poll.winner,other);
   assert.equal((await api(route+'/calendar/'+first)).status,404);
   assert.match((await api(route+'/calendar/'+other)).text,/SUMMARY:Dinner/);
+  assert.equal((await api(route+'/confirm',{optionId:first},passcode)).status,409);
+  assert.equal((await api(route)).poll.winner,other);
 });
 test('revisions and concurrent final ballots',async t=>{
   const {api} = setup(t);
