@@ -1,6 +1,6 @@
 import {readFile,writeFile,mkdir,cp} from 'node:fs/promises';
 const assets = {};
-for (const file of ['index.html','mark.svg','app.js','base.css','editor.js','editor.css','poll.js','poll.css']) {
+for (const file of ['index.html','mark.svg','theme.js','theme.css','app.js','base.css','editor.js','editor.css','poll.js','poll.css']) {
   assets['/'+file] = await readFile(file,'utf8');
 }
 // Inline the small fixed graph so Sites receives a single Worker ES module.
