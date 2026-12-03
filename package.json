@@ -1,0 +1,1 @@
+{"name":"overlap","private":true,"type":"module","scripts":{"dev":"node dev.mjs","test":"node --test *.test.mjs","build":"node build.mjs"}}
